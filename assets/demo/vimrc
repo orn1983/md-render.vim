@@ -1,0 +1,5 @@
+" Minimal vimrc for trying the plugin:  vim -u assets/demo/vimrc assets/demo/showcase.md
+set nocompatible encoding=utf-8 termguicolors laststatus=0
+let &runtimepath = expand('<sfile>:p:h:h:h') .. ',' .. &runtimepath
+syntax on
+filetype plugin indent on

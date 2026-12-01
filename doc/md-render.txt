@@ -1,0 +1,98 @@
+*md-render.txt*  Render markdown in the buffer, show source in insert mode
+
+==============================================================================
+INTRODUCTION                                                    *md-render*
+
+md-render.vim decorates markdown buffers with text properties and conceal:
+heading icons, bullets, checkboxes, quotes, callouts, rules, code blocks,
+aligned tables with borders, mermaid diagrams (via mermaid-ascii, when
+installed), and concealed link/emphasis syntax. Entering insert mode removes
+all decorations (and sets 'conceallevel' to 0) so you edit the raw source.
+Leaving insert mode renders it again.
+
+Requires Vim 9.1 with |+textprop|, |+conceal| and |+popupwin|, and
+'encoding' set to utf-8.
+
+==============================================================================
+SETUP                                                     *md-render-setup*
+
+Nothing is required: markdown buffers are rendered with the defaults.
+Options go in |g:md_render| or are passed to |md_render#Setup()|.
+
+                                                              *g:md_render*
+A dictionary of options, read when a markdown buffer is first rendered. Only
+the keys you set change. For example: >vim
+    let g:md_render = {'max_width': 80, 'code': {'min_width': 40}}
+<
+Options:
+  filetypes        filetypes to attach to (default ['markdown'])
+  enabled          render buffers as soon as they are attached
+  debounce         ms to wait after a change before re-rendering (40)
+  max_width        cap for heading bars and rules; 0 = window width (100)
+  icons            headings, bullets, unchecked, checked, link, image
+  headings         background (bool), width ('block' or 'full')
+  code             background, label, icon, padding, min_width
+  hr               character for horizontal rules ('─')
+  quote            character replacing '>' ('▎')
+  tables           align pipe tables (v:true)
+  table_borders    top and bottom borders (v:true)
+  table_wrap       wrap cells of tables wider than the window (v:true)
+  table_max_width  max width of a wrapped table; 0 = window (160)
+  mermaid          enabled, command (list), timeout (ms)
+  callouts         dict of kind -> {title, icon, hl}; v:false disables
+  links            hide link URLs, show the text (v:true)
+  dim_checked      dim the text of checked task items (v:true)
+
+Nerd-font icons are used when g:have_nerd_font is set.
+
+                                                        *md_render#Setup()*
+md_render#Setup({opts})
+    Merge {opts} into |g:md_render|, attach to open markdown buffers and
+    re-render them.
+
+==============================================================================
+COMMANDS                                               *md-render-commands*
+
+:MdRender [action]                                              *:MdRender*
+    Act on the current buffer. [action] is one of:
+      toggle   (default) toggle rendering
+      enable   start rendering
+      disable  stop rendering and restore window options
+      refresh  re-render all attached buffers
+      preview  open the mermaid diagram under the cursor in a popup
+               without wrapping (h/l and H/L scroll sideways, j/k up
+               and down, q closes)
+
+==============================================================================
+FUNCTIONS                                             *md-render-functions*
+
+md_render#Setup({opts})
+md_render#Attach([{buf}])
+md_render#Detach([{buf}])
+md_render#Enable([{buf}])
+md_render#Disable([{buf}])
+md_render#Toggle([{buf}])
+md_render#IsEnabled([{buf}])
+md_render#Refresh()
+
+==============================================================================
+LIMITATIONS                                          *md-render-limitations*
+
+Vim can't hide whole lines, and it sizes a line by its raw (concealed) width.
+A table too wide for the window, or a mermaid diagram, is drawn in its own
+source rows; source rows longer than the window leave blank screen lines
+below the drawing. With 'nowrap', 'showbreak' or 'breakindent' the drawing is
+shown as virtual lines above the source rows instead.
+
+==============================================================================
+HIGHLIGHTS                                           *md-render-highlights*
+
+MdRenderH1..MdRenderH6, MdRenderH1Bg..MdRenderH6Bg, MdRenderCode,
+MdRenderCodeInline, MdRenderCodeLabel, MdRenderBullet, MdRenderUnchecked,
+MdRenderChecked, MdRenderCheckedText, MdRenderQuote, MdRenderHr,
+MdRenderTable, MdRenderTableHead, MdRenderLink, MdRenderBold,
+MdRenderItalic, MdRenderStrike, MdRenderMermaid, MdRenderMermaidText,
+MdRenderNote, MdRenderTip, MdRenderImportant, MdRenderWarning, MdRenderCaution
+(each with a ...Title variant)
+
+ vim:tw=78:ts=8:ft=help:norl:
