@@ -247,7 +247,9 @@ def CodeBox(ctx: any, sr: number, er: number, col: number, first: number, fences
       var tail = []
       if !empty(label) && row == first
         tail->add([repeat(' ', fill - label_w), hl])
-        tail += label
+        # Virtual text has its own highlight; keep the box background under
+        # the language badge and any renderer status text.
+        tail += label->mapnew((_, chunk) => [chunk[0], draw.Hl([chunk[1], hl])])
       elseif fill > 0
         tail->add([repeat(' ', fill), hl])
       endif
