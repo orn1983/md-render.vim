@@ -58,7 +58,7 @@ export def Defaults(): dict<any>
     # Max width of full-width decorations (heading bars, rules). 0 = window width.
     max_width: 100,
     headings: {background: true, width: 'block'},
-    code: {background: true, label: true, icon: true, padding: 1, min_width: 30},
+    code: {background: true, label: true, icon: true, padding: 1, min_width: 30, syntax: true},
     hr: '─',
     quote: '▎',
     tables: true,

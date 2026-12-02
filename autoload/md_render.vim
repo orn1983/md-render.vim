@@ -6,6 +6,7 @@ import autoload 'md_render/draw.vim'
 import autoload 'md_render/render.vim'
 import autoload 'md_render/highlights.vim'
 import autoload 'md_render/mermaid.vim'
+import autoload 'md_render/codesyntax.vim'
 
 # Per-buffer state: {enabled, timer, ranges, inside}
 var buffers: dict<dict<any>> = {}
@@ -162,6 +163,12 @@ export def OnCursorMoved(buf: number)
   endif
 enddef
 
+# The syntax was (re)loaded, which drops the code block languages we included.
+export def OnSyntax(buf: number)
+  codesyntax.Reset(buf)
+  Schedule(buf)
+enddef
+
 export def OnTextChanged(buf: number)
   Schedule(buf)
 enddef
@@ -178,6 +185,7 @@ export def Attach(buf: number = 0)
     {group: 'MdRender', event: 'InsertLeave', bufnr: b, cmd: $'call md_render#OnInsertLeave({b})'},
     {group: 'MdRender', event: 'CursorMoved', bufnr: b, cmd: $'call md_render#OnCursorMoved({b})'},
     {group: 'MdRender', event: ['TextChanged', 'BufWinEnter'], bufnr: b, cmd: $'call md_render#OnTextChanged({b})'},
+    {group: 'MdRender', event: 'Syntax', bufnr: b, cmd: $'call md_render#OnSyntax({b})'},
     {group: 'MdRender', event: ['BufWipeout', 'BufDelete', 'BufUnload'], bufnr: b, cmd: $'call md_render#Detach({b})'},
   ])
   Show(b)

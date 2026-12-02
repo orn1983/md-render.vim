@@ -7,6 +7,7 @@ import autoload 'md_render/parse.vim'
 import autoload 'md_render/inline.vim'
 import autoload 'md_render/tables.vim'
 import autoload 'md_render/mermaid.vim'
+import autoload 'md_render/codesyntax.vim'
 
 # ---------------------------------------------------------------------------
 # Inline elements (rendered first so tables can measure the result)
@@ -143,9 +144,8 @@ def Item(ctx: any, b: dict<any>)
   endif
   if !empty(b.task)
     var checked = b.task.checked
-    draw.Replace(b.row, b.task.sc, b.task.ec,
-      checked ? opts.icons.checked : opts.icons.unchecked,
-      checked ? 'MdRenderChecked' : 'MdRenderUnchecked')
+    var icon = checked ? opts.icons.checked : opts.icons.unchecked
+    draw.Replace(b.row, b.task.sc, b.task.ec, icon, checked ? 'MdRenderChecked' : 'MdRenderUnchecked')
     if checked && opts.dim_checked
       draw.Highlight(b.row, b.task.ec, b.er, len(ctx.lines[b.er]), 'MdRenderCheckedText')
     endif
@@ -182,10 +182,9 @@ def Quote(ctx: any, b: dict<any>)
   endfor
   if !empty(callout)
     var d = callout.def
-    draw.Replace(callout.row, callout.sc, callout.ec, [
-      [d.icon .. ' ', d.hl],
-      [d.title, d.hl .. 'Title'],
-    ])
+    # (one line: Vim9 can't split the arguments of a call into a not yet loaded autoload script)
+    var chunks = [[d.icon .. ' ', d.hl], [d.title, d.hl .. 'Title']]
+    draw.Replace(callout.row, callout.sc, callout.ec, chunks)
   endif
 enddef
 
@@ -338,6 +337,16 @@ export def Render(buf: number): list<any>
   var ctx = draw.Begin(buf, lines, opts, width, win_width, cursor_row)
   ctx.can_pack = can_pack
   var doc = parse.Parse(lines)
+
+  if get(opts.code, 'syntax', true)
+    var langs: dict<bool> = {}
+    for b in doc.blocks
+      if b.type == 'code' && b.lang != ''
+        langs[b.lang] = true
+      endif
+    endfor
+    codesyntax.Ensure(buf, keys(langs))
+  endif
 
   for spans in doc.inlines
     RenderInline(ctx, spans, doc.refs)

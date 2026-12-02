@@ -5,6 +5,7 @@ VIM="${1:-${VIM_BIN:-vim}}"
 rm -f tests/results.txt
 "$VIM" -N -u NONE -i NONE --not-a-term -S tests/run.vim >/dev/null 2>&1
 status=$?
+"$VIM" -N -u NONE -i NONE --not-a-term -S tests/startup.vim >/dev/null 2>&1 || status=1
 if [ -f tests/results.txt ]; then
   cat tests/results.txt
 else

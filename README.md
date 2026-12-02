@@ -16,7 +16,9 @@ Rendered:
 - block quotes, horizontal rules
 - GitHub-style callouts: `> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`
 - fenced/indented code blocks drawn as a box sized to the code (not the window),
-  with padding and a language label at the box's right edge
+  with padding and a language label at the box's right edge, and the code
+  highlighted with its language's syntax (Vim's own syntax files, loaded on
+  demand; common fence names like `js`, `py`, `sh`, `ts`, `yml` are mapped)
 - inline code, bold/italic/strikethrough delimiters hidden, backslash escapes, HTML entities
 - links and images (only the text is shown, with an icon when using a nerd font),
   autolinks, reference links
@@ -49,6 +51,9 @@ Vim can't hide whole lines, and it sizes a line by its raw (concealed) width:
 
 - Vim 9.1+ with `+textprop`, `+conceal` and `+popupwin` (`vim --version`)
 - `encoding=utf-8`
+
+In Neovim the plugin does nothing (use md-render.nvim there). If `vim` is an
+alias for `nvim` in your shell, start Vim as `command vim` or by its path.
 - Optional: a [Nerd Font](https://www.nerdfonts.com/) (`let g:have_nerd_font = 1`) for icons
 - Optional: [vim-devicons](https://github.com/ryanoasis/vim-devicons) for code block language icons
 - Optional: [mermaid-ascii](https://github.com/AlexanderGrooff/mermaid-ascii) for mermaid diagrams
@@ -91,7 +96,8 @@ let g:md_render = {
   \   'image': '',              " prefix for images
   \ },
   \ 'headings': {'background': v:true, 'width': 'block'},
-  \ 'code': {'background': v:true, 'label': v:true, 'icon': v:true, 'padding': 1, 'min_width': 30},
+  \ 'code': {'background': v:true, 'label': v:true, 'icon': v:true, 'padding': 1, 'min_width': 30,
+  \          'syntax': v:true},   " highlight code with its language's syntax
   \ 'hr': '─',
   \ 'quote': '▎',
   \ 'tables': v:true,
@@ -111,6 +117,9 @@ call md_render#Setup({'max_width': 80})
 Set `'callouts'` to `v:false` to turn callouts off, or a single kind to
 `v:false` to drop it. `headings.width` `'full'` makes heading bars span the
 whole window.
+
+Languages listed in `g:markdown_fenced_languages` are left to Vim's markdown
+syntax, which highlights those itself.
 
 The plugin sets `g:markdown_syntax_conceal = 0` (unless you set it) so Vim's
 markdown syntax doesn't conceal emphasis on its own.
@@ -143,7 +152,8 @@ Heading bars and code backgrounds are blended from your colorscheme with
 ```
 
 Runs `tests/run.vim` in a headless Vim and checks what is actually drawn on
-screen.
+screen, then `tests/startup.vim`, which starts Vim on each demo file in a
+terminal window and fails if it stops at "Press ENTER".
 
 ## License
 

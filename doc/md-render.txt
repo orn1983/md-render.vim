@@ -31,7 +31,8 @@ Options:
   max_width        cap for heading bars and rules; 0 = window width (100)
   icons            headings, bullets, unchecked, checked, link, image
   headings         background (bool), width ('block' or 'full')
-  code             background, label, icon, padding, min_width
+  code             background, label, icon, padding, min_width, syntax
+                   (syntax: highlight code with its language's syntax file)
   hr               character for horizontal rules ('─')
   quote            character replacing '>' ('▎')
   tables           align pipe tables (v:true)

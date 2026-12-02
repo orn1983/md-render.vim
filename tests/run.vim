@@ -236,6 +236,21 @@ if len(popups) == 1
 endif
 
 # --------------------------------------------------------------------------
+# code blocks are highlighted with their language's syntax
+
+NewBuf(['```lua', 'local x = 1', '```', '', '~~~py', 'def f(): pass', '~~~', '', '```js', 'const y = 2', '```', '', '```nosuchlang', 'local z', '```'])
+def SynAt(lnum: number, col: number): string
+  return synstack(lnum, col)->mapnew((_, id) => synIDattr(id, 'name'))->join(',')
+enddef
+Check('lua block uses lua syntax', WaitFor(() => SynAt(2, 1) =~ 'lua', 500))
+Check('py alias uses python syntax', SynAt(6, 1) =~ 'python')
+Check('js alias uses javascript syntax', SynAt(10, 1) =~ 'javaScript')
+Check('unknown language left alone', SynAt(14, 1) !~ 'mdRenderCode')
+setlocal syntax=OFF
+setlocal syntax=markdown
+Check('syntax reload brings it back', WaitFor(() => SynAt(2, 1) =~ 'lua', 500))
+
+# --------------------------------------------------------------------------
 # real insert mode, options from md_render#Setup()
 
 NewBuf(['# Title', '', '---', '', 'text'])
