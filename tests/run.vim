@@ -250,6 +250,19 @@ setlocal syntax=OFF
 setlocal syntax=markdown
 Check('syntax reload brings it back', WaitFor(() => SynAt(2, 1) =~ 'lua', 500))
 
+# A code language label must not cut a gap out of the code box.
+highlight MdRenderCode guibg=#303030 ctermbg=236
+highlight MdRenderCodeLabel guifg=#ffcc66 guibg=#000000 ctermfg=220 ctermbg=16
+doautocmd <nomodeline> ColorScheme
+NewBuf(['```json', '{', '  "sasl": true', '}', '```'])
+var label_props = prop_list(2)->filter((_, p) => get(p, 'text', '') == ' json ')
+Check('code label stays visible', len(label_props) == 1 && ScreenHas('json'))
+if len(label_props) == 1
+  var label_hl = hlget(prop_type_get(label_props[0].type).highlight, true)[0]
+  Check('code label keeps its foreground', get(label_hl, 'guifg', '') == '#ffcc66')
+  Check('code label shares the box background', get(label_hl, 'guibg', '') == '#303030' && get(label_hl, 'ctermbg', '') == '236')
+endif
+
 # --------------------------------------------------------------------------
 # real insert mode, options from md_render#Setup()
 
